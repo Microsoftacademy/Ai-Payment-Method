@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Payment | Ai Photo Studio</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg: #f0f4f8;
+            --card: #ffffff;
+            --text-dark: #1e293b;
+            --border: #e2e8f0;
+            --accent: #3b82f6;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 15px;
+        }
+
+        .container {
+            background: var(--card);
+            width: 100%;
+            max-width: 360px;
+            border-radius: 32px;
+            padding: 40px 25px;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+        }
+
+        /* Wallet Icon with Pulse Effect on Hover */
+        .wallet-icon-box {
+            width: 70px; height: 70px;
+            background: #ffffff;
+            color: #64748b;
+            border-radius: 22px;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 32px;
+            border: 1px solid var(--border);
+            transition: var(--transition);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02);
+        }
+        .container:hover .wallet-icon-box {
+            transform: scale(1.1) rotate(-5deg);
+            color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        h1 { font-size: 20px; color: var(--text-dark); margin: 0; font-weight: 700; }
+        .tagline { font-size: 14px; color: #64748b; margin-bottom: 30px; }
+
+        /* Payment Card Hover Effects */
+        .payment-card {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            text-align: left;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .payment-card:hover {
+            transform: translateY(-5px);
+            border-color: #cbd5e1;
+            box-shadow: 0 12px 20px -5px rgba(0, 0, 0, 0.08);
+            background: #fafafa;
+        }
+
+        .payment-card:active { transform: scale(0.96); }
+
+        .logo-box { width: 45px; height: 45px; margin-right: 15px; border-radius: 12px; overflow: hidden; }
+        .logo-box img { width: 100%; height: auto; }
+
+        .details { flex-grow: 1; }
+        .acc-holder { display: block; font-size: 15px; font-weight: 700; color: var(--text-dark); }
+        .acc-num { display: block; font-size: 17px; font-weight: 600; font-family: monospace; color: #334155; }
+
+        .copy-icon { color: #cbd5e1; font-size: 16px; transition: var(--transition); }
+        .payment-card:hover .copy-icon { color: var(--text-dark); transform: rotate(15deg); }
+
+        /* Action Grid */
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 30px 0 10px;
+            padding-top: 25px;
+            border-top: 1px dashed #e2e8f0;
+        }
+
+        /* App Button Hover Effects */
+        .app-btn {
+            background: #ffffff;
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 18px 10px;
+            border-radius: 22px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            gap: 10px;
+            transition: var(--transition);
+            color: var(--text-dark);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        }
+
+        .app-btn:hover {
+            transform: translateY(-5px);
+            background: #ffffff;
+            border-color: #94a3b8;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-btn:active { transform: scale(0.94); }
+
+        .btn-mini-logo {
+            width: 26px; height: 26px;
+            border-radius: 50%;
+            object-fit: contain;
+            transition: var(--transition);
+        }
+        .app-btn:hover .btn-mini-logo { transform: scale(1.2); }
+
+        /* Toast Styling */
+        #toast {
+            visibility: hidden;
+            background: #1e293b; color: #fff;
+            padding: 14px 28px; border-radius: 50px;
+            position: fixed; bottom: 30px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 14px; font-weight: 600; z-index: 1000;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+        }
+        #toast.show { visibility: visible; animation: slideInUp 0.4s ease; }
+        @keyframes slideInUp { 
+            from { bottom: 0; opacity: 0; } 
+            to { bottom: 30px; opacity: 1; } 
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="wallet-icon-box">
+        <i class="fa-solid fa-wallet"></i>
+    </div>
+
+    <div class="header">
+        <h1>Ai Photo Studio & Composing</h1>
+        <p class="tagline">Tap to copy number & open app</p>
+    </div>
+
+    <!-- EasyPaisa -->
+    <div class="payment-card" onclick="copyNum('03005682345', 'EasyPaisa')">
+        <div class="logo-box">
+            <img src="https://i.pinimg.com/564x/80/31/c6/8031c6abd95fcee33da6ecb67264eaa2.jpg" alt="EP">
+        </div>
+        <div class="details">
+            <span style="font-size: 9px; color: #94a3b8; font-weight: 800; letter-spacing: 0.8px;">EASYPAISA</span>
+            <span class="acc-holder">Abdul Hameed</span>
+            <span class="acc-num">0300 5682345</span>
+        </div>
+        <i class="fa-solid fa-copy copy-icon"></i>
+    </div>
+
+    <!-- JazzCash -->
+    <div class="payment-card" onclick="copyNum('03005682345', 'JazzCash')">
+        <div class="logo-box">
+            <img src="https://crystalpng.com/wp-content/uploads/2024/11/jazz-logo.png" alt="JC">
+        </div>
+        <div class="details">
+            <span style="font-size: 9px; color: #94a3b8; font-weight: 800; letter-spacing: 0.8px;">JAZZCASH</span>
+            <span class="acc-holder">Abdul Hameed</span>
+            <span class="acc-num">0300 5682345</span>
+        </div>
+        <i class="fa-solid fa-copy copy-icon"></i>
+    </div>
+
+    <!-- Buttons Grid with Hover -->
+    <div class="app-grid">
+        <div class="app-btn" onclick="directOpen('ep')">
+            <img src="https://i.pinimg.com/564x/80/31/c6/8031c6abd95fcee33da6ecb67264eaa2.jpg" class="btn-mini-logo">
+            <span>Open EasyPaisa</span>
+        </div>
+        <div class="app-btn" onclick="directOpen('jc')">
+            <img src="https://crystalpng.com/wp-content/uploads/2024/11/jazz-logo.png" class="btn-mini-logo">
+            <span>Open JazzCash</span>
+        </div>
+    </div>
+
+    <p style="font-size: 11px; color: #94a3b8; font-weight: 600; margin-top: 15px;">Secure Payment System &copy; 2024</p>
+</div>
+
+<div id="toast">Copied!</div>
+
+<script>
+    function copyNum(num, type) {
+        navigator.clipboard.writeText(num);
+        var t = document.getElementById("toast");
+        t.innerText = "✓ " + type + " Number Copied!";
+        t.className = "show";
+        setTimeout(() => { t.className = ""; }, 2500);
+    }
+
+    function directOpen(app) {
+        if (app === 'ep') {
+            window.location.href = "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=pk.com.telenor.easypaisa;end";
+        } else {
+            window.location.href = "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.pmn.jazzcash;end";
+        }
+    }
+</script>
+
+</body>
+</html>
